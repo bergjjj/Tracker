@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no,date=no,address=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cash">
+<title>Cash tracker</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0d0c);--ink:light-dark(#101210,#f1f4f1);--soft:light-dark(#575d58,#a9b2ab);--line:light-dark(#d9deda,#2e332f);--field:light-dark(#f2f4f2,#1b1e1c);--mint:light-dark(#b8f5d0,#173626);--on:light-dark(#101210,#b8f5d0);--bar:light-dark(#7fdba5,#3f9c69);--bad:light-dark(#b3261e,#ff9d94)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:620px;margin:auto;padding-inline:16px}
+h1,h2,.big,.num{font-family:ui-rounded,-apple-system,system-ui,sans-serif;font-weight:700}
+h2{font-size:22px;margin:0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--field);min-height:48px;padding:10px 12px;width:100%}
+button{cursor:pointer;font-weight:600}textarea{resize:none;display:block}
+:focus-visible{outline:3px solid var(--bar);outline-offset:1px}
+[hidden]{display:none!important}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;min-height:44px;padding:6px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+header{background:var(--mint);color:var(--on);padding-block:16px 20px}
+.top{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:20px;margin:0}
+.top select{width:auto;background:transparent;border-color:currentColor;min-height:44px;font-weight:600}
+.big{font-size:clamp(46px,15vw,68px);line-height:1.05;margin-top:8px}
+.sub{display:flex;flex-wrap:wrap;gap:2px 20px;margin-top:6px}
+
+
+form{padding-block:20px 24px;display:grid;gap:14px}
+label{display:block;font-size:15px;font-weight:600;margin-bottom:5px}
+label small{font-size:14px;font-weight:400;color:var(--soft);float:right}
+.amt{display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:10px;padding-left:14px}
+.amt input{border:0;background:none;padding-left:4px}
+.amt,.amt input{font:700 30px ui-rounded,-apple-system,system-ui,sans-serif}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#save{background:var(--ink);color:var(--bg);border:0;min-height:54px;font-size:18px}
+#save:disabled{opacity:.55}
+#sug button{text-align:left;font-weight:400;margin-top:4px;min-height:44px;background:var(--bg)}
+#msg{min-height:1.45em;margin:0;font-size:15px}#msg.bad{color:var(--bad);font-weight:600}
+#msg button{display:inline;width:auto;min-height:44px;margin-left:10px;padding:6px 14px}
+#hint{font-size:14px;color:var(--soft);margin:-8px 0 0}
+
+
+main{border-top:1px solid var(--line);padding-block:20px 60px}
+.tools{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:12px}
+.sum{margin:12px 0 4px;color:var(--soft);font-size:15px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary b{font-weight:600;overflow-wrap:anywhere}summary .num{font-size:21px}
+summary small{font-size:14px;color:var(--soft)}summary .num,summary small+small{text-align:right}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--bar);margin-top:4px}
+.e{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:2px 10px;text-align:left;font-weight:400;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:11px 0;font-size:16px}
+.e span:nth-child(2){overflow-wrap:anywhere}.e i{font-style:normal;color:var(--soft);font-size:15px}
+.e.c{color:var(--soft)}
+.empty{padding:28px 0;color:var(--soft)}
+
+main{padding-bottom:24px}
+footer{border-top:1px solid var(--line);padding-block:20px calc(40px + env(safe-area-inset-bottom))}
+footer h2{margin-bottom:6px}footer p{margin:6px 0 12px;font-size:15px;color:var(--soft)}
+footer details:last-of-type{border-bottom:1px solid var(--line)}footer summary{font-weight:600;min-height:48px;align-items:center}footer details>div{padding-bottom:18px;display:grid;gap:12px}
+footer details p{margin:0}footer label{margin:0}
+.file{position:relative;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--field);min-height:48px;font-size:17px;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;height:100%}
+.pri{background:var(--ink);color:var(--bg);border:0}
+#pv{background:var(--mint);color:var(--on);border-radius:12px;padding:16px;margin-block:14px}#pv p{color:inherit;margin:0 0 8px}#pvt{font-weight:600;font-size:17px}
+#pvl{font-size:15px;padding-left:18px;max-height:300px;overflow:auto;overflow-wrap:anywhere}#pvl:empty{display:none}
+#bmsg.bad{color:var(--bad);font-weight:600}
+#nag{display:flex;gap:12px;align-items:center;font-size:15px;padding-block:0 18px}#nag button{width:auto;flex:none}
+#install,#broken{padding-block:48px}#install li{margin-bottom:12px}#install h2,#broken h2{font-size:30px;line-height:1.1;margin-bottom:16px}
+</style></head><body>
+<section id="install" class="in" hidden><h2>Add this to your Home Screen first</h2>
+<p>Entries are kept separately for each copy, so start in the Home Screen app, not here.</p>
+<ol><li>In Safari, tap Share. You may need to tap the three dots first.</li><li>Tap Add to Home Screen.</li><li>If you see Open as Web App, leave it on. Tap Add.</li><li>Open Cash from your Home Screen.</li></ol></section>
+<section id="broken" class="in" hidden><h2>Your saved entries could not be read</h2><p>Nothing has been changed or erased. Close the app and open it again. If this message returns, get help before removing the app.</p></section>
+<div id="app">
+<header><div class="in">
+<div class="top"><h1>Cash tracker</h1><select id="year" aria-label="Year"></select></div>
+<div class="big num" id="ytd">–</div>
+<div id="ytdl">spent year to date</div>
+<div class="sub"><span id="mon"></span><span id="cin"></span></div>
+</div></header>
+
+<form id="f" class="in" novalidate autocomplete="off">
+<h2 id="ft">New entry</h2>
+<div class="seg" id="kind"><button type="button" data-k="out" aria-pressed="true">Spent</button><button type="button" data-k="in" aria-pressed="false">Cash in (ATM)</button></div>
+<div><label for="a">Amount <small>whole dollars</small></label><div class="amt">$<input id="a" inputmode="numeric" maxlength="9" placeholder="0"></div></div>
+<div><label for="t">Description <small id="cnt">0 of 60</small></label><textarea id="t" rows="2" maxlength="60" enterkeyhint="next"></textarea><div id="sug"></div></div>
+<div class="two">
+<div><label for="dt">Date</label><input id="dt" inputmode="numeric" maxlength="5"></div>
+<div><label for="n">Note <small>5 max</small></label><input id="n" maxlength="5"></div></div>
+<p id="hint"></p>
+<button id="save">Save</button>
+<div class="two" id="ed" hidden><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete entry</button></div>
+<p id="msg" role="status"></p>
+</form>
+
+<div id="nag" class="in" hidden><span>You have made 20 or more changes since your last backup.</span><button type="button" id="nagb">Back up</button></div>
+<main class="in">
+<div class="seg" id="view"><button type="button" data-v="m" aria-pressed="true">By month</button><button type="button" data-v="d" aria-pressed="false">By description</button></div>
+<div class="tools" id="tools" hidden><input id="q" type="search" placeholder="Find, e.g. haircut" aria-label="Find in descriptions"><select id="sort" aria-label="Sort"><option value="az">A to Z</option><option value="hi">Largest</option></select></div>
+<p class="sum" id="sum"></p>
+<div id="list"></div>
+</main>
+
+
+<footer class="in"><h2>Backup and import</h2><p id="bst"></p>
+<button type="button" id="bk" class="pri">Save a backup</button>
+<p id="bmsg" role="status"></p>
+<div id="pv" hidden><p id="pvt"></p><p id="pvs"></p><ul id="pvl"></ul><div class="two"><button type="button" id="pvn">Cancel</button><button type="button" id="pvo" class="pri">Add them</button></div></div>
+<details><summary>Restore a backup</summary><div><p>Adds anything in the file that is missing here. Entries already on this phone stay as they are.</p><label class="file">Choose backup file<input type="file" id="rs" accept=".csv,text/csv"></label></div></details>
+<details><summary>Import from Notes</summary><div><p>Paste a year of lines such as $14 Haircut 3/2. You will see a check list before anything is added.</p><div><label for="iy">Year</label><input id="iy" inputmode="numeric" maxlength="4"></div><div><label for="paste">Your notes</label><textarea id="paste" rows="6"></textarea></div><button type="button" id="im">Check these lines</button></div></details>
+<details><summary>Erase everything</summary><div><p>Removes every entry from this phone. Only a saved backup can bring them back.</p><div><label for="erc">Type ERASE to confirm</label><input id="erc" autocapitalize="characters" autocomplete="off"></div><button type="button" id="er">Erase everything</button></div></details>
+<p>Entries are stored only on this phone. <span id="off"></span></p></footer>
+</div>
+<script src="app.js"></script></body></html>
